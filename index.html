@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cell Organelle Games</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <style>
+      body {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+        min-height: 100%;
+        overflow-x: hidden;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 50px;
+        background: white;
+        padding: 40px 30px;
+        border-radius: 24px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      .header h1 {
+        font-size: 48px;
+        margin: 0 0 10px 0;
+        color: #2e7d32;
+        font-weight: 700;
+      }
+
+      .header p {
+        font-size: 20px;
+        color: #66bb6a;
+        margin: 0;
+      }
+
+      .game-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+      }
+
+      .game-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border: 2px solid #e8f5e9;
+      }
+
+      .game-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 35px rgba(102, 187, 106, 0.15);
+        border-color: #c8e6c9;
+      }
+
+      .game-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #81c784, #aed581);
+      }
+
+      .game-icon {
+        font-size: 56px;
+        margin-bottom: 15px;
+        display: block;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+      }
+
+      .game-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 22px;
+        color: #2e7d32;
+        font-weight: 600;
+      }
+
+      .game-card p {
+        margin: 0;
+        color: #81c784;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .game-screen {
+        display: none;
+        background: white;
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+        min-height: 500px;
+        border: 2px solid #e8f5e9;
+      }
+
+      .game-screen.active {
+        display: block;
+      }
+
+      .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #eee;
+      }
+
+      .back-button {
+        background: #81c784;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(129, 199, 132, 0.3);
+        font-weight: 500;
+      }
+
+      .back-button:hover {
+        background: #66bb6a;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 187, 106, 0.4);
+      }
+
+      .game-stats {
+        display: flex;
+        gap: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .game-area {
+        background: #f1f8e9;
+        border-radius: 12px;
+        padding: 30px;
+        min-height: 400px;
+        position: relative;
+      }
+
+      .start-button {
+        background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+        color: white;
+        border: none;
+        padding: 16px 48px;
+        border-radius: 25px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(129, 199, 132, 0.3);
+        font-weight: 600;
+      }
+
+      .start-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(102, 187, 106, 0.4);
+      }
+
+      .start-button:active {
+        transform: translateY(-1px);
+      }
+
+      .game-instructions {
+        text-align: center;
+        color: #666;
+        font-size: 16px;
+        line-height: 1.8;
+        max-width: 600px;
+        margin: 0 auto 30px auto;
+      }
+
+      .mitochondria-game .resource-bar {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .resource {
+        flex: 1;
+        background: #f1f8e9;
+        padding: 18px;
+        border-radius: 16px;
+        text-align: center;
+        border: 2px solid #e8f5e9;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+
+      .resource-label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      .resource-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .control-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .control-button {
+        background: #81c784;
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 18px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 12px rgba(129, 199, 132, 0.25);
+        font-weight: 500;
+      }
+
+      .control-button:hover {
+        background: #66bb6a;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(102, 187, 106, 0.35);
+      }
+
+      .control-button.oxygen {
+        background: #aed581;
+      }
+
+      .control-button.oxygen:hover {
+        background: #9ccc65;
+      }
+
+      .atp-display {
+        text-align: center;
+        margin-top: 30px;
+        font-size: 32px;
+        font-weight: bold;
+        color: #ff9800;
+      }
+
+      .sequence-display {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin: 30px 0;
+        flex-wrap: wrap;
+      }
+
+      .sequence-item {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .match-buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+
+      .match-button {
+        background: #aed581;
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 16px;
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(174, 213, 129, 0.3);
+      }
+
+      .match-button:hover {
+        background: #9ccc65;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(156, 204, 101, 0.4);
+      }
+
+      .match-button.correct {
+        background: #4caf50;
+        animation: pulse 0.5s;
+      }
+
+      .match-button.wrong {
+        background: #f44336;
+        animation: shake 0.5s;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      .ship-container {
+        position: relative;
+        height: 400px;
+        background: linear-gradient(180deg, #558b2f 0%, #33691e 100%);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .ship {
+        position: absolute;
+        font-size: 40px;
+        transition: all 0.2s ease;
+      }
+
+      .obstacle {
+        position: absolute;
+        background: #f44336;
+        border-radius: 8px;
+        animation: moveObstacle 3s linear infinite;
+      }
+
+      @keyframes moveObstacle {
+        from {
+          left: 100%;
+        }
+        to {
+          left: -100px;
+        }
+      }
+
+      .package-item {
+        background: #f1f8e9;
+        padding: 22px;
+        border-radius: 18px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 2px solid #e8f5e9;
+      }
+
+      .package-info {
+        flex: 1;
+      }
+
+      .package-name {
+        font-weight: bold;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .package-type {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .destination-buttons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .dest-button {
+        background: #aed581;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(174, 213, 129, 0.25);
+        font-weight: 500;
+      }
+
+      .dest-button:hover {
+        background: #9ccc65;
+        transform: translateY(-2px);
+        box-shadow: 0 3px 12px rgba(156, 204, 101, 0.35);
+      }
+
+      .amino-chain {
+        display: flex;
+        gap: 5px;
+        justify-content: center;
+        margin: 20px 0;
+        min-height: 60px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .amino-acid {
+        background: #7cb342;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        animation: fadeIn 0.3s;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .mrna-display {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+        letter-spacing: 3px;
+      }
+
+      .water-container {
+        position: relative;
+        height: 300px;
+        background: linear-gradient(180deg, #e8f5e9 0%, #c8e6c9 100%);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 3px solid #66bb6a;
+      }
+
+      .water-level {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(102, 187, 106, 0.6) 0%,
+          rgba(102, 187, 106, 0.9) 100%
+        );
+        transition: height 0.5s ease;
+      }
+
+      .pressure-indicator {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 48px;
+        font-weight: bold;
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        z-index: 10;
+      }
+
+      .water-controls {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .water-button {
+        background: #81c784;
+        color: white;
+        border: none;
+        padding: 16px 36px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 18px;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 15px rgba(129, 199, 132, 0.3);
+        font-weight: 500;
+      }
+
+      .water-button:hover {
+        background: #66bb6a;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 187, 106, 0.4);
+      }
+
+      .water-button.remove {
+        background: #aed581;
+      }
+
+      .water-button.remove:hover {
+        background: #9ccc65;
+      }
+
+      .cytoplasm-game {
+        position: relative;
+        height: 400px;
+        background: linear-gradient(135deg, #dcedc8 0%, #c5e1a5 100%);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .player {
+        position: absolute;
+        font-size: 40px;
+        transition: all 0.1s ease;
+      }
+
+      .nutrient {
+        position: absolute;
+        font-size: 30px;
+        animation: float 2s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .collision-object {
+        position: absolute;
+        font-size: 35px;
+        animation: drift 4s linear infinite;
+      }
+
+      @keyframes drift {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(20px);
+        }
+      }
+
+      .game-over {
+        text-align: center;
+        padding: 50px;
+      }
+
+      .game-over h2 {
+        font-size: 48px;
+        color: #333;
+        margin-bottom: 20px;
+      }
+
+      .game-over p {
+        font-size: 24px;
+        color: #666;
+        margin-bottom: 30px;
+      }
+
+      .select-text {
+        text-align: center;
+        color: #81c784;
+        font-size: 18px;
+        margin-top: 30px;
+        font-weight: 500;
+      }
+
+      .feedback-message {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 30px 50px;
+        border-radius: 16px;
+        font-size: 32px;
+        font-weight: bold;
+        z-index: 1000;
+        animation: feedbackPop 0.5s ease;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        pointer-events: none;
+      }
+
+      .feedback-message.success {
+        background: linear-gradient(135deg, #4caf50, #45a049);
+        color: white;
+      }
+
+      .feedback-message.error {
+        background: linear-gradient(135deg, #f44336, #d32f2f);
+        color: white;
+      }
+
+      .feedback-message.warning {
+        background: linear-gradient(135deg, #ff9800, #f57c00);
+        color: white;
+      }
+
+      @keyframes feedbackPop {
+        0% {
+          transform: translate(-50%, -50%) scale(0.5);
+          opacity: 0;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.1);
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .combo-counter {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #ff6b6b, #ffb3b3);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 12px;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 30px;
+        background: #e0e0e0;
+        border-radius: 15px;
+        overflow: hidden;
+        margin: 20px 0;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #66bb6a, #81c784);
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+      }
+
+      .difficulty-selector {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin: 20px 0;
+      }
+
+      .difficulty-button {
+        background: white;
+        border: 3px solid #66bb6a;
+        color: #66bb6a;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+
+      .difficulty-button:hover {
+        background: #66bb6a;
+        color: white;
+      }
+
+      .difficulty-button.active {
+        background: #66bb6a;
+        color: white;
+      }
+
+      .light-beam {
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 235, 59, 0.8),
+          transparent
+        );
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        animation: glow 2s ease-in-out infinite;
+      }
+
+      .light-beam:hover {
+        transform: scale(1.2);
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          box-shadow: 0 0 20px rgba(255, 235, 59, 0.5);
+        }
+        50% {
+          box-shadow: 0 0 40px rgba(255, 235, 59, 0.8);
+        }
+      }
+
+      .molecule {
+        position: absolute;
+        font-size: 28px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+      }
+
+      .molecule:hover {
+        transform: scale(1.3);
+      }
+    </style>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div id="menu-screen">
+        <div class="header">
+          <h1 id="main-title">Cell Organelle Adventure Games</h1>
+          <p id="subtitle">
+            Explore the microscopic world through interactive mini-games!
+          </p>
+        </div>
+        <div class="game-grid">
+          <div
+            class="game-card"
+            style="--card-color: #ff6b6b; --card-color-light: #ffb3b3"
+            onclick="startGame('mitochondria')"
+          >
+            <span class="game-icon">⚡</span>
+            <h3>Mitochondria Power Plant</h3>
+            <p>
+              Manage glucose and oxygen to produce maximum ATP energy under time
+              pressure!
+            </p>
+          </div>
+          <div
+            class="game-card"
+            style="--card-color: #4ecdc4; --card-color-light: #a7e9e3"
+            onclick="startGame('nucleus')"
+          >
+            <span class="game-icon">🧬</span>
+            <h3>Nucleus Command Center</h3>
+            <p>
+              Match DNA sequences to protein orders and defend against viral
+              errors!
+            </p>
+          </div>
+          <div
+            class="game-card"
+            style="--card-color: #95e1d3; --card-color-light: #c9f0e8"
+            onclick="startGame('er')"
+          >
+            <span class="game-icon">🚀</span>
+            <h3>ER Navigation</h3>
+            <p>
+              Pilot through complex folds to deliver proteins and lipids to the
+              Golgi!
+            </p>
+          </div>
+          <div
+            class="game-card"
+            style="--card-color: #f38181; --card-color-light: #f9c4c4"
+            onclick="startGame('golgi')"
+          >
+            <span class="game-icon">📦</span>
+            <h3>Golgi Sorting Center</h3>
+            <p>
+              Package molecules, add labels, and ship them to the right
+              destinations!
+            </p>
+          </div>
+          <div
+            class="game-card"
+            style="--card-color: #aa96da; --card-color-light: #d4c8ed"
+            onclick="startGame('ribosome')"
+          >
+            <span class="game-icon">🔗</span>
+            <h3>Ribosome Assembly Line</h3>
+            <p>Match amino acids to mRNA sequences to build protein chains!</p>
+          </div>
+          <div
+            class="game-card"
+            style="--card-color: #5dade2; --card-color-light: #aed6f1"
+            onclick="startGame('vacuole')"
+          >
+            <span class="game-icon">💧</span>
+            <h3>Vacuole Balance</h3>
+            <p>Maintain optimal water pressure to keep the cell healthy!</p>
+          </div>
+          <div
+            class="game-card"
+            style="--card-color: #f8b500; --card-color-light: #ffd966"
+            onclick="startGame('cytoplasm')"
+          >
+            <span class="game-icon">🏃</span>
+            <h3>Cytoplasm Explorer</h3>
+            <p>Navigate the busy cellular environment and collect nutrients!</p>
+          </div>
+          <div
+            class="game-card"
+            style="--card-color: #27ae60; --card-color-light: #82e0aa"
+            onclick="startGame('chloroplast')"
+          >
+            <span class="game-icon">🌞</span>
+            <h3>Chloroplast Solar Factory</h3>
+            <p>
+              Capture sunlight and convert CO₂ and water into glucose through
+              photosynthesis!
+            </p>
+          </div>
+        </div>
+        <p class="select-text" id="select-prompt">
+          Select an organelle to begin your cellular adventure!
+        </p>
+      </div>
+      <div id="game-screen" class="game-screen"></div>
+    </div>
+    <script>
+      const defaultConfig = {
+        main_title: "Cell Organelle Adventure Games",
+        subtitle:
+          "Explore the microscopic world through interactive mini-games!",
+        select_prompt: "Select an organelle to begin your cellular adventure!",
+      };
+
+      let currentGame = null;
+      let gameInterval = null;
+
+      function showFeedback(message, type = "success") {
+        const feedback = document.createElement("div");
+        feedback.className = `feedback-message ${type}`;
+        feedback.textContent = message;
+        document.body.appendChild(feedback);
+
+        setTimeout(() => {
+          feedback.style.opacity = "0";
+          feedback.style.transform = "translate(-50%, -50%) scale(0.8)";
+          setTimeout(() => feedback.remove(), 300);
+        }, 1500);
+      }
+
+      const games = {
+        mitochondria: {
+          name: "Mitochondria Power Plant",
+          init: function () {
+            let glucose = 10;
+            let oxygen = 10;
+            let atp = 0;
+            let timeLeft = 60;
+            let combo = 0;
+            let efficiency = 100;
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>⏱️ Time: <span id="time-left">60</span>s</span>
+                <span>🔥 Combo: <span id="combo-value">0</span>x</span>
+              </div>
+            </div>
+            <div class="game-area mitochondria-game">
+              <div class="game-instructions">
+                Perfect timing! Produce ATP when BOTH resources are optimal (glucose ≥5, oxygen ≥10) for bonus points! Build combos for multipliers!
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="efficiency-bar" style="width: 100%;">⚡ Efficiency: 100%</div>
+              </div>
+              <div class="resource-bar">
+                <div class="resource">
+                  <div class="resource-label">🍬 Glucose</div>
+                  <div class="resource-value" id="glucose-value">10</div>
+                </div>
+                <div class="resource">
+                  <div class="resource-label">💨 Oxygen</div>
+                  <div class="resource-value" id="oxygen-value">10</div>
+                </div>
+              </div>
+              <div class="control-buttons">
+                <button class="control-button" onclick="addResource('glucose')">Add Glucose (+5)</button>
+                <button class="control-button oxygen" onclick="addResource('oxygen')">Add Oxygen (+5)</button>
+                <button class="control-button" style="background: #FF9800;" onclick="produceATP()">⚡ Produce ATP</button>
+              </div>
+              <div class="atp-display">⚡ ATP: <span id="atp-value">0</span></div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            window.addResource = function (type) {
+              if (type === "glucose") {
+                glucose += 5;
+                document.getElementById("glucose-value").textContent = glucose;
+                showFeedback("🍬 +5 Glucose", "success");
+              } else {
+                oxygen += 5;
+                document.getElementById("oxygen-value").textContent = oxygen;
+                showFeedback("💨 +5 Oxygen", "success");
+              }
+            };
+
+            window.produceATP = function () {
+              if (glucose >= 1 && oxygen >= 6) {
+                glucose -= 1;
+                oxygen -= 6;
+
+                let atpProduced = 36;
+                let isOptimal = glucose >= 5 && oxygen >= 10;
+
+                if (isOptimal) {
+                  combo++;
+                  atpProduced = Math.floor(36 * (1 + combo * 0.2));
+                  efficiency = Math.min(100, efficiency + 5);
+                  showFeedback(
+                    `🔥 PERFECT! +${atpProduced} ATP (${combo}x Combo!)`,
+                    "success"
+                  );
+                } else {
+                  combo = 0;
+                  efficiency = Math.max(50, efficiency - 10);
+                  showFeedback(
+                    `⚡ +${atpProduced} ATP (Low resources!)`,
+                    "warning"
+                  );
+                }
+
+                atp += atpProduced;
+                document.getElementById("glucose-value").textContent = glucose;
+                document.getElementById("oxygen-value").textContent = oxygen;
+                document.getElementById("atp-value").textContent = atp;
+                document.getElementById("combo-value").textContent = combo;
+                document.getElementById("efficiency-bar").style.width =
+                  efficiency + "%";
+                document.getElementById(
+                  "efficiency-bar"
+                ).textContent = `⚡ Efficiency: ${efficiency}%`;
+              } else {
+                showFeedback("❌ Not enough resources!", "error");
+                combo = 0;
+                document.getElementById("combo-value").textContent = combo;
+              }
+            };
+
+            gameInterval = setInterval(() => {
+              timeLeft--;
+              glucose = Math.max(0, glucose - 0.5);
+              oxygen = Math.max(0, oxygen - 1);
+              document.getElementById("glucose-value").textContent =
+                Math.floor(glucose);
+              document.getElementById("oxygen-value").textContent =
+                Math.floor(oxygen);
+              document.getElementById("time-left").textContent = timeLeft;
+
+              if (timeLeft <= 0) {
+                clearInterval(gameInterval);
+                let grade =
+                  atp >= 2000
+                    ? "S"
+                    : atp >= 1500
+                    ? "A"
+                    : atp >= 1000
+                    ? "B"
+                    : "C";
+                endGame(`🎉 Grade ${grade}! You produced ${atp} ATP!`);
+              }
+            }, 1000);
+          },
+        },
+
+        nucleus: {
+          name: "Nucleus Command Center",
+          init: function () {
+            let score = 0;
+            let lives = 3;
+            let level = 1;
+            let currentSequence = [];
+            let virusAttacks = 0;
+            const bases = ["A", "T", "G", "C"];
+
+            function generateSequence() {
+              currentSequence = [];
+              const length = Math.min(3 + level, 8);
+              for (let i = 0; i < length; i++) {
+                currentSequence.push(
+                  bases[Math.floor(Math.random() * bases.length)]
+                );
+              }
+              displaySequence();
+            }
+
+            function displaySequence() {
+              const container = document.getElementById("sequence-container");
+              container.innerHTML = currentSequence
+                .map(
+                  (base, idx) =>
+                    `<div class="sequence-item" id="seq-${idx}">${base}</div>`
+                )
+                .join("");
+            }
+
+            function virusAttack() {
+              if (Math.random() < 0.3) {
+                virusAttacks++;
+                showFeedback("🦠 VIRUS ATTACK! Defend the sequence!", "error");
+                document.getElementById("virus-count").textContent =
+                  virusAttacks;
+              }
+            }
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>🎯 Score: <span id="nucleus-score">0</span></span>
+                <span>❤️ Lives: <span id="lives-count">3</span></span>
+                <span>📊 Level: <span id="level-count">1</span></span>
+                <span>🦠 Viruses: <span id="virus-count">0</span></span>
+              </div>
+            </div>
+            <div class="game-area">
+              <div class="game-instructions">
+                Match DNA sequences quickly! Longer sequences = more points. Watch out for virus attacks that corrupt your data! 3 mistakes and it's game over!
+              </div>
+              <div class="sequence-display" id="sequence-container"></div>
+              <div style="text-align: center; margin: 20px 0; font-size: 18px; color: #666;">
+                Progress: <span id="match-progress">0</span>/<span id="match-total">0</span>
+              </div>
+              <div class="match-buttons">
+                <button class="match-button" onclick="matchBase('A')">A</button>
+                <button class="match-button" onclick="matchBase('T')">T</button>
+                <button class="match-button" onclick="matchBase('G')">G</button>
+                <button class="match-button" onclick="matchBase('C')">C</button>
+              </div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            let matchIndex = 0;
+
+            window.matchBase = function (base) {
+              const button = event.target;
+              if (base === currentSequence[matchIndex]) {
+                button.classList.add("correct");
+                document.getElementById(`seq-${matchIndex}`).style.background =
+                  "#4CAF50";
+                setTimeout(() => button.classList.remove("correct"), 300);
+                matchIndex++;
+                document.getElementById("match-progress").textContent =
+                  matchIndex;
+
+                if (matchIndex === currentSequence.length) {
+                  const points = currentSequence.length * 10;
+                  score += points;
+                  document.getElementById("nucleus-score").textContent = score;
+                  showFeedback(
+                    `✅ PERFECT MATCH! +${points} points!`,
+                    "success"
+                  );
+                  matchIndex = 0;
+
+                  if (score % 50 === 0 && score > 0) {
+                    level++;
+                    document.getElementById("level-count").textContent = level;
+                    showFeedback(`🎊 LEVEL UP! Level ${level}!`, "success");
+                  }
+
+                  setTimeout(() => {
+                    generateSequence();
+                    virusAttack();
+                  }, 800);
+                }
+              } else {
+                button.classList.add("wrong");
+                setTimeout(() => button.classList.remove("wrong"), 300);
+                lives--;
+                document.getElementById("lives-count").textContent = lives;
+                showFeedback(`❌ WRONG BASE! ${lives} lives left!`, "error");
+                matchIndex = 0;
+                document.getElementById("match-progress").textContent = 0;
+
+                if (lives <= 0) {
+                  clearInterval(gameInterval);
+                  endGame(`💔 DNA Corrupted! Final Score: ${score}`);
+                }
+              }
+            };
+
+            generateSequence();
+            document.getElementById("match-total").textContent =
+              currentSequence.length;
+
+            gameInterval = setInterval(() => {
+              if (Math.random() < 0.1) virusAttack();
+            }, 5000);
+          },
+        },
+
+        er: {
+          name: "ER Navigation",
+          init: function () {
+            let shipY = 200;
+            let score = 0;
+            let obstacles = [];
+            let gameActive = true;
+            let collisionCheckInterval = null;
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>📦 Deliveries: <span id="er-score">0</span></span>
+              </div>
+            </div>
+            <div class="game-area">
+              <div class="game-instructions">
+                Use arrow keys or buttons to navigate your ship through the ER! Avoid obstacles and deliver cargo safely!
+              </div>
+              <div class="ship-container" id="ship-container">
+                <div class="ship" id="ship" style="left: 50px; top: 200px;">🚀</div>
+              </div>
+              <div class="control-buttons">
+                <button class="control-button" onclick="moveShip('up')">↑ Up</button>
+                <button class="control-button" onclick="moveShip('down')">↓ Down</button>
+              </div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            function checkCollision() {
+              if (!gameActive) return;
+
+              const ship = document.getElementById("ship");
+              const shipRect = ship.getBoundingClientRect();
+
+              obstacles.forEach((obstacle) => {
+                if (!obstacle.element.parentNode) return;
+
+                const obstacleRect = obstacle.element.getBoundingClientRect();
+
+                if (
+                  !(
+                    shipRect.right < obstacleRect.left ||
+                    shipRect.left > obstacleRect.right ||
+                    shipRect.bottom < obstacleRect.top ||
+                    shipRect.top > obstacleRect.bottom
+                  )
+                ) {
+                  gameActive = false;
+                  clearInterval(gameInterval);
+                  clearInterval(collisionCheckInterval);
+                  showFeedback("💥 COLLISION!", "error");
+
+                  setTimeout(() => {
+                    const gameArea = document.querySelector(".game-area");
+                    const crashMessage = document.createElement("div");
+                    crashMessage.className = "game-over";
+                    crashMessage.innerHTML = `
+                    <h2>💥 Ship Crashed!</h2>
+                    <p>You hit an obstacle! Final Deliveries: ${score}</p>
+                    <button class="start-button" onclick="restartERGame()">🔄 Restart Game</button>
+                    <button class="start-button" style="background: linear-gradient(135deg, #AED581 0%, #9CCC65 100%); margin-left: 15px;" onclick="backToMenu()">← Back to Menu</button>
+                  `;
+                    gameArea.innerHTML = "";
+                    gameArea.appendChild(crashMessage);
+                  }, 500);
+                }
+              });
+            }
+
+            window.moveShip = function (direction) {
+              if (!gameActive) return;
+
+              if (direction === "up" && shipY > 20) {
+                shipY -= 30;
+              } else if (direction === "down" && shipY < 360) {
+                shipY += 30;
+              }
+              document.getElementById("ship").style.top = shipY + "px";
+            };
+
+            window.restartERGame = function () {
+              startGame("er");
+            };
+
+            document.addEventListener("keydown", (e) => {
+              if (e.key === "ArrowUp") moveShip("up");
+              if (e.key === "ArrowDown") moveShip("down");
+            });
+
+            function createObstacle() {
+              if (!gameActive) return;
+
+              const container = document.getElementById("ship-container");
+              const obstacle = document.createElement("div");
+              obstacle.className = "obstacle";
+              const topPos = Math.random() * 350;
+              obstacle.style.top = topPos + "px";
+              obstacle.style.width = "60px";
+              obstacle.style.height = "60px";
+              container.appendChild(obstacle);
+
+              obstacles.push({ element: obstacle, y: topPos });
+
+              setTimeout(() => {
+                if (obstacle.parentNode) {
+                  obstacle.remove();
+                  obstacles = obstacles.filter((o) => o.element !== obstacle);
+                  if (gameActive) {
+                    score++;
+                    document.getElementById("er-score").textContent = score;
+                  }
+                }
+              }, 3000);
+            }
+
+            gameInterval = setInterval(createObstacle, 2000);
+            collisionCheckInterval = setInterval(checkCollision, 50);
+          },
+        },
+
+        golgi: {
+          name: "Golgi Sorting Center",
+          init: function () {
+            let score = 0;
+            let streak = 0;
+            let mistakes = 0;
+            let timeLeft = 90;
+            const packages = [
+              {
+                name: "Enzyme Package",
+                type: "Lysosome",
+                correct: "lysosome",
+                icon: "🧪",
+              },
+              {
+                name: "Membrane Protein",
+                type: "Cell Membrane",
+                correct: "membrane",
+                icon: "🧬",
+              },
+              {
+                name: "Secretory Vesicle",
+                type: "Outside Cell",
+                correct: "outside",
+                icon: "📤",
+              },
+              {
+                name: "Storage Protein",
+                type: "Vacuole",
+                correct: "vacuole",
+                icon: "💧",
+              },
+            ];
+
+            function generatePackage() {
+              const pkg = packages[Math.floor(Math.random() * packages.length)];
+              const container = document.getElementById("packages-container");
+              const pkgDiv = document.createElement("div");
+              pkgDiv.className = "package-item";
+              pkgDiv.innerHTML = `
+              <div class="package-info">
+                <div class="package-name">${pkg.icon} ${pkg.name}</div>
+                <div class="package-type">→ ${pkg.type}</div>
+              </div>
+              <div class="destination-buttons">
+                <button class="dest-button" onclick="sortPackage('lysosome', '${pkg.correct}', this.parentElement.parentElement)">🧪 Lysosome</button>
+                <button class="dest-button" onclick="sortPackage('membrane', '${pkg.correct}', this.parentElement.parentElement)">🧬 Membrane</button>
+                <button class="dest-button" onclick="sortPackage('outside', '${pkg.correct}', this.parentElement.parentElement)">📤 Outside</button>
+                <button class="dest-button" onclick="sortPackage('vacuole', '${pkg.correct}', this.parentElement.parentElement)">💧 Vacuole</button>
+              </div>
+            `;
+              container.appendChild(pkgDiv);
+            }
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>✅ Sorted: <span id="golgi-score">0</span></span>
+                <span>🔥 Streak: <span id="streak-count">0</span></span>
+                <span>⏱️ Time: <span id="golgi-time">90</span>s</span>
+              </div>
+            </div>
+            <div class="game-area">
+              <div class="game-instructions">
+                Sort packages FAST to their correct destinations! Build streaks for bonus points! Wrong deliveries break your streak!
+              </div>
+              <div id="packages-container"></div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            window.sortPackage = function (choice, correct, element) {
+              if (choice === correct) {
+                streak++;
+                const points = 10 + streak * 2;
+                score += points;
+                document.getElementById("golgi-score").textContent = score;
+                document.getElementById("streak-count").textContent = streak;
+                element.style.background = "#4CAF50";
+                showFeedback(
+                  `✅ CORRECT! +${points} pts (${streak}x streak!)`,
+                  "success"
+                );
+                setTimeout(() => {
+                  element.remove();
+                  generatePackage();
+                }, 500);
+              } else {
+                mistakes++;
+                streak = 0;
+                document.getElementById("streak-count").textContent = streak;
+                element.style.background = "#f44336";
+                showFeedback(`❌ WRONG DESTINATION! Streak broken!`, "error");
+                setTimeout(() => {
+                  element.style.background = "white";
+                }, 500);
+              }
+            };
+
+            for (let i = 0; i < 3; i++) {
+              generatePackage();
+            }
+
+            gameInterval = setInterval(() => {
+              timeLeft--;
+              document.getElementById("golgi-time").textContent = timeLeft;
+              if (timeLeft <= 0) {
+                clearInterval(gameInterval);
+                let efficiency = Math.round(
+                  (score / (score + mistakes * 10)) * 100
+                );
+                endGame(
+                  `📦 Sorting Complete! Score: ${score} | Efficiency: ${efficiency}%`
+                );
+              }
+            }, 1000);
+          },
+        },
+
+        ribosome: {
+          name: "Ribosome Assembly Line",
+          init: function () {
+            let score = 0;
+            let speed = 3000;
+            let currentMRNA = "";
+            let correctAA = "";
+            let proteinChain = [];
+            let timeLeft = 60;
+            let perfectHits = 0;
+
+            const codonMap = {
+              AUG: "Met",
+              GCU: "Ala",
+              GGU: "Gly",
+              GUU: "Val",
+              CUU: "Leu",
+              AUU: "Ile",
+              CCU: "Pro",
+              UUU: "Phe",
+              UAU: "Tyr",
+            };
+            const aminoAcids = [
+              "Met",
+              "Ala",
+              "Gly",
+              "Val",
+              "Leu",
+              "Ile",
+              "Pro",
+              "Phe",
+              "Tyr",
+            ];
+
+            function generateMRNA() {
+              const codons = Object.keys(codonMap);
+              currentMRNA = codons[Math.floor(Math.random() * codons.length)];
+              correctAA = codonMap[currentMRNA];
+              document.getElementById("mrna-display").textContent = currentMRNA;
+              document.getElementById("mrna-display").style.animation = "none";
+              setTimeout(() => {
+                document.getElementById("mrna-display").style.animation =
+                  "pulse 0.5s";
+              }, 10);
+            }
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>🔗 Chain: <span id="ribosome-score">0</span></span>
+                <span>⚡ Perfect: <span id="perfect-count">0</span></span>
+                <span>⏱️ Time: <span id="ribosome-time">60</span>s</span>
+              </div>
+            </div>
+            <div class="game-area">
+              <div class="game-instructions">
+                Match the correct amino acid to the mRNA codon QUICKLY! Speed increases as you build your protein chain! Wrong matches cost you time!
+              </div>
+              <div class="mrna-display" id="mrna-display">AUG</div>
+              <div class="amino-chain" id="amino-chain"></div>
+              <div class="match-buttons">
+                ${aminoAcids
+                  .map(
+                    (aa) =>
+                      `<button class="match-button" onclick="addAminoAcid('${aa}')">${aa}</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            window.addAminoAcid = function (aa) {
+              if (aa === correctAA) {
+                proteinChain.push(aa);
+                score++;
+                perfectHits++;
+                document.getElementById("ribosome-score").textContent = score;
+                document.getElementById("perfect-count").textContent =
+                  perfectHits;
+
+                const chain = document.getElementById("amino-chain");
+                const aminoDiv = document.createElement("div");
+                aminoDiv.className = "amino-acid";
+                aminoDiv.textContent = aa;
+                chain.appendChild(aminoDiv);
+
+                showFeedback(`✅ PERFECT! ${aa} added!`, "success");
+
+                if (score % 5 === 0) {
+                  speed = Math.max(1000, speed - 200);
+                  showFeedback(`⚡ SPEED UP! Faster assembly!`, "warning");
+                }
+
+                generateMRNA();
+              } else {
+                perfectHits = 0;
+                timeLeft -= 3;
+                document.getElementById("perfect-count").textContent =
+                  perfectHits;
+                showFeedback(`❌ WRONG! ${correctAA} was needed! -3s`, "error");
+              }
+            };
+
+            generateMRNA();
+
+            gameInterval = setInterval(() => {
+              timeLeft--;
+              document.getElementById("ribosome-time").textContent = timeLeft;
+              if (timeLeft <= 0) {
+                clearInterval(gameInterval);
+                let quality =
+                  score >= 30 ? "Excellent" : score >= 20 ? "Good" : "Fair";
+                endGame(
+                  `🔗 Protein Complete! Length: ${score} | Quality: ${quality}`
+                );
+              }
+            }, 1000);
+          },
+        },
+
+        vacuole: {
+          name: "Vacuole Balance",
+          init: function () {
+            let waterLevel = 50;
+            let pressure = 50;
+
+            function updateWater() {
+              document.getElementById("water-level").style.height =
+                waterLevel + "%";
+              pressure = waterLevel;
+              document.getElementById("pressure-value").textContent =
+                pressure + "%";
+
+              const indicator = document.getElementById("pressure-indicator");
+              if (pressure < 30) {
+                indicator.textContent = "⚠️ LOW";
+                indicator.style.color = "#f44336";
+              } else if (pressure > 70) {
+                indicator.textContent = "⚠️ HIGH";
+                indicator.style.color = "#f44336";
+              } else {
+                indicator.textContent = "✓ OPTIMAL";
+                indicator.style.color = "#4CAF50";
+              }
+            }
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>💧 Pressure: <span id="pressure-value">50</span>%</span>
+              </div>
+            </div>
+            <div class="game-area">
+              <div class="game-instructions">
+                Maintain optimal turgor pressure (30-70%) by adding or removing water! Keep the cell healthy!
+              </div>
+              <div class="water-container">
+                <div class="water-level" id="water-level" style="height: 50%;"></div>
+                <div class="pressure-indicator" id="pressure-indicator">✓ OPTIMAL</div>
+              </div>
+              <div class="water-controls">
+                <button class="water-button" onclick="adjustWater(10)">💧 Add Water</button>
+                <button class="water-button remove" onclick="adjustWater(-10)">🔥 Remove Water</button>
+              </div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            window.adjustWater = function (amount) {
+              waterLevel = Math.max(0, Math.min(100, waterLevel + amount));
+              updateWater();
+            };
+
+            gameInterval = setInterval(() => {
+              waterLevel = Math.max(
+                0,
+                Math.min(100, waterLevel + (Math.random() * 10 - 5))
+              );
+              updateWater();
+            }, 2000);
+          },
+        },
+
+        chloroplast: {
+          name: "Chloroplast Solar Factory",
+          init: function () {
+            let sunlight = 0;
+            let co2 = 0;
+            let water = 0;
+            let glucose = 0;
+            let oxygen = 0;
+            let score = 0;
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>🍃 Glucose: <span id="glucose-produced">0</span></span>
+                <span>💨 O₂: <span id="oxygen-produced">0</span></span>
+                <span>⭐ Score: <span id="chloro-score">0</span></span>
+              </div>
+            </div>
+            <div class="game-area">
+              <div class="game-instructions">
+                Capture sunlight and collect CO₂ and H₂O molecules! When you have enough (6 CO₂ + 6 H₂O + Light), click Photosynthesize to produce glucose and oxygen!
+              </div>
+              <div class="resource-bar">
+                <div class="resource">
+                  <div class="resource-label">☀️ Sunlight</div>
+                  <div class="resource-value" id="sunlight-value">0</div>
+                </div>
+                <div class="resource">
+                  <div class="resource-label">💨 CO₂</div>
+                  <div class="resource-value" id="co2-value">0</div>
+                </div>
+                <div class="resource">
+                  <div class="resource-label">💧 H₂O</div>
+                  <div class="resource-value" id="water-value">0</div>
+                </div>
+              </div>
+              <div style="position: relative; height: 250px; background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 100%); border-radius: 12px; margin: 20px 0; overflow: hidden;" id="collection-area">
+              </div>
+              <div class="control-buttons">
+                <button class="control-button" style="background: #27AE60;" onclick="photosynthesize()">🌿 Photosynthesize!</button>
+              </div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            function spawnLight() {
+              const area = document.getElementById("collection-area");
+              const light = document.createElement("div");
+              light.className = "light-beam";
+              light.style.left = Math.random() * (area.offsetWidth - 80) + "px";
+              light.style.top = Math.random() * (area.offsetHeight - 80) + "px";
+              light.textContent = "☀️";
+              light.style.display = "flex";
+              light.style.alignItems = "center";
+              light.style.justifyContent = "center";
+              light.style.fontSize = "32px";
+              light.onclick = function () {
+                sunlight++;
+                document.getElementById("sunlight-value").textContent =
+                  sunlight;
+                showFeedback("☀️ Sunlight captured!", "success");
+                this.remove();
+                setTimeout(spawnLight, 2000);
+              };
+              area.appendChild(light);
+            }
+
+            function spawnMolecule(type) {
+              const area = document.getElementById("collection-area");
+              const molecule = document.createElement("div");
+              molecule.className = "molecule";
+              molecule.style.left =
+                Math.random() * (area.offsetWidth - 40) + "px";
+              molecule.style.top =
+                Math.random() * (area.offsetHeight - 40) + "px";
+
+              if (type === "co2") {
+                molecule.textContent = "💨";
+                molecule.onclick = function () {
+                  co2++;
+                  document.getElementById("co2-value").textContent = co2;
+                  showFeedback("💨 CO₂ collected!", "success");
+                  this.remove();
+                };
+              } else {
+                molecule.textContent = "💧";
+                molecule.onclick = function () {
+                  water++;
+                  document.getElementById("water-value").textContent = water;
+                  showFeedback("💧 H₂O collected!", "success");
+                  this.remove();
+                };
+              }
+              area.appendChild(molecule);
+            }
+
+            window.photosynthesize = function () {
+              if (sunlight >= 1 && co2 >= 6 && water >= 6) {
+                sunlight -= 1;
+                co2 -= 6;
+                water -= 6;
+                glucose++;
+                oxygen += 6;
+                score += 100;
+
+                document.getElementById("sunlight-value").textContent =
+                  sunlight;
+                document.getElementById("co2-value").textContent = co2;
+                document.getElementById("water-value").textContent = water;
+                document.getElementById("glucose-produced").textContent =
+                  glucose;
+                document.getElementById("oxygen-produced").textContent = oxygen;
+                document.getElementById("chloro-score").textContent = score;
+
+                showFeedback(
+                  "🌿 PHOTOSYNTHESIS! +1 Glucose, +6 O₂!",
+                  "success"
+                );
+              } else {
+                let missing = [];
+                if (sunlight < 1) missing.push("sunlight");
+                if (co2 < 6) missing.push(`${6 - co2} more CO₂`);
+                if (water < 6) missing.push(`${6 - water} more H₂O`);
+                showFeedback(`❌ Need: ${missing.join(", ")}`, "error");
+              }
+            };
+
+            spawnLight();
+            for (let i = 0; i < 3; i++) {
+              setTimeout(() => spawnMolecule("co2"), i * 1000);
+              setTimeout(() => spawnMolecule("water"), i * 1000 + 500);
+            }
+
+            gameInterval = setInterval(() => {
+              if (Math.random() < 0.3) spawnMolecule("co2");
+              if (Math.random() < 0.3) spawnMolecule("water");
+            }, 3000);
+          },
+        },
+
+        cytoplasm: {
+          name: "Cytoplasm Explorer",
+          init: function () {
+            let score = 0;
+            let timeLeft = 60;
+            let nutrients = [];
+
+            const html = `
+            <div class="game-header">
+              <button class="back-button" onclick="backToMenu()">← Back</button>
+              <div class="game-stats">
+                <span>🍎 Nutrients: <span id="cytoplasm-score">0</span></span>
+                <span>⏱️ Time: <span id="cytoplasm-time">60</span>s</span>
+              </div>
+            </div>
+            <div class="game-area">
+              <div class="game-instructions">
+                Click on the nutrients (🍎) to collect them! Avoid clicking obstacles (⚠️) or you'll lose points! Collect as many as you can before time runs out!
+              </div>
+              <div class="cytoplasm-game" id="cytoplasm-container">
+              </div>
+            </div>
+          `;
+
+            document.getElementById("game-screen").innerHTML = html;
+
+            function createNutrient() {
+              const container = document.getElementById("cytoplasm-container");
+              const nutrient = document.createElement("div");
+              nutrient.className = "nutrient";
+              nutrient.textContent = "🍎";
+              nutrient.style.left =
+                Math.random() * (container.offsetWidth - 40) + "px";
+              nutrient.style.top =
+                Math.random() * (container.offsetHeight - 40) + "px";
+              nutrient.style.cursor = "pointer";
+              nutrient.onclick = function () {
+                score++;
+                document.getElementById("cytoplasm-score").textContent = score;
+                showFeedback("🍎 +1 Nutrient!", "success");
+                this.remove();
+                nutrients = nutrients.filter((n) => n !== nutrient);
+                createNutrient();
+              };
+              container.appendChild(nutrient);
+              nutrients.push(nutrient);
+            }
+
+            function createObstacle() {
+              const container = document.getElementById("cytoplasm-container");
+              const obstacle = document.createElement("div");
+              obstacle.className = "collision-object";
+              obstacle.textContent = "⚠️";
+              obstacle.style.left =
+                Math.random() * (container.offsetWidth - 40) + "px";
+              obstacle.style.top =
+                Math.random() * (container.offsetHeight - 40) + "px";
+              obstacle.style.cursor = "pointer";
+              obstacle.onclick = function () {
+                score = Math.max(0, score - 2);
+                document.getElementById("cytoplasm-score").textContent = score;
+                showFeedback("⚠️ Hit obstacle! -2 points!", "error");
+              };
+              container.appendChild(obstacle);
+            }
+
+            for (let i = 0; i < 8; i++) {
+              createNutrient();
+            }
+
+            for (let i = 0; i < 4; i++) {
+              createObstacle();
+            }
+
+            gameInterval = setInterval(() => {
+              timeLeft--;
+              document.getElementById("cytoplasm-time").textContent = timeLeft;
+
+              if (Math.random() < 0.3) {
+                createNutrient();
+              }
+
+              if (timeLeft <= 0) {
+                clearInterval(gameInterval);
+                let rating =
+                  score >= 50
+                    ? "Master Explorer!"
+                    : score >= 30
+                    ? "Great Job!"
+                    : score >= 15
+                    ? "Good Work!"
+                    : "Keep Practicing!";
+                endGame(
+                  `🦠 Exploration Complete! Nutrients: ${score} | ${rating}`
+                );
+              }
+            }, 1000);
+          },
+        },
+      };
+
+      function startGame(gameType) {
+        if (gameInterval) {
+          clearInterval(gameInterval);
+        }
+        currentGame = gameType;
+        document.getElementById("menu-screen").style.display = "none";
+        document.getElementById("game-screen").classList.add("active");
+        games[gameType].init();
+      }
+
+      function backToMenu() {
+        if (gameInterval) {
+          clearInterval(gameInterval);
+        }
+        currentGame = null;
+        document.getElementById("menu-screen").style.display = "block";
+        document.getElementById("game-screen").classList.remove("active");
+        document.getElementById("game-screen").innerHTML = "";
+      }
+
+      function endGame(message) {
+        const html = `
+        <div class="game-over">
+          <h2>🎮 ${message}</h2>
+          <button class="start-button" onclick="backToMenu()">Back to Menu</button>
+        </div>
+      `;
+        document.getElementById("game-screen").innerHTML = html;
+      }
+
+      async function onConfigChange(config) {
+        const mainTitle = document.getElementById("main-title");
+        const subtitle = document.getElementById("subtitle");
+        const selectPrompt = document.getElementById("select-prompt");
+
+        if (mainTitle)
+          mainTitle.textContent = config.main_title || defaultConfig.main_title;
+        if (subtitle)
+          subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+        if (selectPrompt)
+          selectPrompt.textContent =
+            config.select_prompt || defaultConfig.select_prompt;
+      }
+
+      function mapToCapabilities(config) {
+        return {
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined,
+        };
+      }
+
+      function mapToEditPanelValues(config) {
+        return new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["subtitle", config.subtitle || defaultConfig.subtitle],
+          [
+            "select_prompt",
+            config.select_prompt || defaultConfig.select_prompt,
+          ],
+        ]);
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues,
+        });
+      }
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'99d23b7c0721a0fb',t:'MTc2MjkxMDY5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
